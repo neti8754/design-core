@@ -126,6 +126,7 @@ def generate(root=ROOT, source_index=None):
                         reasons.append("contract-corrections-changed")
                     if m["status"] == "validated" and not corrections.matching(m.get("corrections"), target_plan):
                         reasons.append("applicable-corrections-changed")
+                    build_receipt_status = "missing"
                     if m["status"] == "validated":
                         v = m["verification"]
                         need(isinstance(v["revision"], str) and HASH.fullmatch(v["revision"]), "Invalid verification revision")
@@ -145,6 +146,15 @@ def generate(root=ROOT, source_index=None):
                                     need(isinstance(paths, list) and paths, "Correction evidence must be nonempty")
                                     for path in paths:
                                         need(path in v["evidence"], "Correction evidence must reference verification evidence")
+                        if "buildReceiptSha256" in v:
+                            receipt_hash = v["buildReceiptSha256"]
+                            need(isinstance(receipt_hash, str) and HASH.fullmatch(receipt_hash), "Invalid build receipt hash")
+                            receipt = impl / "evidence/build-verification.json"
+                            if receipt.is_file() and not receipt.is_symlink() and hashlib.sha256(receipt.read_bytes()).hexdigest() == receipt_hash:
+                                build_receipt_status = "hash-matches"
+                            else:
+                                build_receipt_status = "changed"
+                                reasons.append("build-receipt-changed")
                         if v["revision"] != revision:
                             reasons.append("implementation-changed")
                     status = ("deprecated" if "deprecated" in (m["status"], c["status"]) else
@@ -158,6 +168,7 @@ def generate(root=ROOT, source_index=None):
                         "entryPath": (impl / m["entryPath"]).relative_to(root).as_posix(),
                         "applicableCorrections": corrections.receipt(target_plan),
                         "recordedCorrections": m.get("corrections"),
+                        "buildReceiptStatus": build_receipt_status,
                     }
             entries.append({
                 "id": identifier, "name": c["name"], "purpose": c["purpose"], "keywords": c["keywords"],
@@ -178,6 +189,7 @@ def generate(root=ROOT, source_index=None):
         "status": "generated-work-inventory",
         "sourceSnapshot": {k: pin[k] for k in ("repository", "version", "tag", "commit", "sourceTreeSha", "indexPath", "indexBlobSha")},
         "correctionReconciliation": "active",
+        "reuseGate": "tools/component_build.py plan",
         "counts": {"components": len(entries), "implementations": sum(targets.values()), "byPlatform": targets, "byImplementationStatus": states},
         "entries": entries,
     }

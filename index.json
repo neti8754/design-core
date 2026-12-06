@@ -8,6 +8,7 @@
   },
   "designCoreArchitectureVersion": "1.0.0",
   "entries": [],
+  "reuseGate": "tools/component_build.py plan",
   "schemaVersion": "1.0.0",
   "sourceSnapshot": {
     "commit": "e097b8b0b90ee882c86e51b5239434ce112008dc",

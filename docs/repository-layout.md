@@ -29,15 +29,17 @@ components/openai/button/
       corrections/
       src/
       tests/
+      evidence/
     android/
       implementation.json
       corrections/
       src/
       tests/
+      evidence/
 ```
 
 - `component.json`: זהות הרכיב, מקור מדויק וגרסת החוזה הכללי (ראו [כללי האינדקס](work-index.md)).
-- `contract/`: מפרט עבודה כללי; אינו תחליף למפרט המקור הנעול.
+- `contract/`: מפרט עבודה כללי עם רשימת requiredChecks; אינו תחליף למפרט המקור הנעול. ראו [תהליך הבנייה](component-build.md).
 - `corrections/general/`: תיקוני עיצוב והתנהגות החלים על הטכנולוגיות הרלוונטיות.
 - `implementations/<platform>/`: מימוש, מטא־דאטה, תיקונים ספציפיים ובדיקות. מזהה פלטפורמה חדש, למשל `web`, מתווסף לפי צורך בלי לשנות מזהי רכיבים. תיקיית תיקונים מקומית לבדה אינה מימוש.
 - רכיב חדש מקבל מזהה `design-core/<slug>`; אין לייחס לו מקור OpenAI.
