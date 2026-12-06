@@ -5,8 +5,8 @@
     "repository": "neti8754/design-core",
     "architectureVersion": "1.0.0",
     "skillTargetVersion": "1.0.0",
-    "skillReleasedVersion": null,
-    "status": "release-candidate-verified",
+    "skillReleasedVersion": "1.0.0",
+    "status": "released",
     "architecturePath": "DESIGN-CORE-ARCHITECTURE-v1.0.0.md"
   },
   "source": {
@@ -43,19 +43,19 @@
   },
   "release": {
     "tagPrefix": "design-core/v",
-    "releasedVersion": null,
-    "simulationReleasedVersion": null,
+    "releasedVersion": "1.0.0",
+    "simulationReleasedVersion": "1.0.0",
     "policyPath": "docs/versioning.md"
   },
   "simulation": {
     "packagePath": "simulation/package.json",
     "tagPrefix": "simulation/v",
-    "status": "verified-unreleased"
+    "status": "released"
   },
   "skill": {
     "path": "skills/design-core/SKILL.md",
     "version": "1.0.0",
-    "status": "verified-unreleased",
+    "status": "released",
     "contextTool": "tools/skill_context.py"
   }
 }
