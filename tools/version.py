@@ -59,6 +59,15 @@ def check(root=ROOT):
     for v in (system["skillReleasedVersion"], release["releasedVersion"], release["simulationReleasedVersion"]):
         if v is not None:
             parse(v)
+    sim = data["simulation"]
+    if sim["packagePath"] != "simulation/package.json" or sim["tagPrefix"] != "simulation/v":
+        raise ValueError("Unexpected simulation package or tag prefix")
+    package = json.loads((root / sim["packagePath"]).read_text(encoding="utf-8"))
+    current_simulation = parse(package["version"])
+    if package["name"] != "@design-core/simulation":
+        raise ValueError("Unexpected simulation package identity")
+    if release["simulationReleasedVersion"] is not None and parse(release["simulationReleasedVersion"]) > current_simulation:
+        raise ValueError("Released simulation version cannot exceed current package version")
     for p in [system["architecturePath"], release["policyPath"], "docs/repository-layout.md", "README.md"]:
         if not (root / p).is_file():
             raise ValueError(f"Missing file: {p}")

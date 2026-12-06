@@ -1,0 +1,79 @@
+/* Isolated prototype-only UI. Import only from the prototype entry point. */
+.dc-sim-launcher, .dc-sim-panel {
+  --dc-sim-bg: #fff;
+  --dc-sim-fg: #202124;
+  --dc-sim-muted: #656a72;
+  --dc-sim-border: #dedfe2;
+  --dc-sim-soft: #f4f5f6;
+  --dc-sim-accent: #2868c7;
+  color-scheme: light;
+  box-sizing: border-box;
+  color: var(--dc-sim-fg);
+  font: 400 13px/1.45 system-ui, sans-serif;
+}
+.dc-sim-launcher {
+  position: fixed;
+  z-index: 2147483001;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--dc-sim-border);
+  border-radius: 11px;
+  background: var(--dc-sim-bg);
+  box-shadow: 0 2px 8px #0002;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.dc-sim-launcher:active { cursor: grabbing; }
+.dc-sim-indicator { position: absolute; right: 3px; bottom: 3px; width: 7px; height: 7px; border-radius: 50%; background: #8b929a; border: 1px solid var(--dc-sim-bg); }
+.dc-sim-launcher[data-active=true] .dc-sim-indicator { background: var(--dc-sim-accent); }
+.dc-sim-panel {
+  position: fixed;
+  z-index: 2147483000;
+  top: 8px;
+  bottom: 8px;
+  width: min(300px, calc(100vw - 56px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid var(--dc-sim-border);
+  border-radius: 14px;
+  background: var(--dc-sim-bg);
+  box-shadow: 0 8px 32px #0002;
+}
+.dc-sim-panel[data-side=left] { left: 8px; }
+.dc-sim-panel[data-side=right] { right: 8px; }
+.dc-sim-panel *, .dc-sim-panel *::before, .dc-sim-panel *::after { box-sizing: border-box; }
+.dc-sim-header, .dc-sim-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dc-sim-header h2 { margin: 0; font-size: 15px; font-weight: 650; }
+.dc-sim-header { margin-bottom: 12px; }
+.dc-sim-panel button { font: inherit; color: inherit; cursor: pointer; }
+.dc-sim-panel button:disabled { cursor: not-allowed; }
+.dc-sim-launcher:focus-visible, .dc-sim-panel :focus-visible { outline: 2px solid var(--dc-sim-accent); outline-offset: 3px; }
+.dc-sim-close { border: 0; background: transparent; font-size: 22px !important; width: 28px; height: 28px; line-height: 1 !important; border-radius: 7px; }
+.dc-sim-close:hover { background: var(--dc-sim-soft); }
+.dc-sim-switch { flex-shrink: 0; position: relative; width: 38px; height: 22px; border: 0; padding: 2px; border-radius: 12px; background: #858b95; }
+.dc-sim-switch[aria-checked=true] { background: var(--dc-sim-accent); }
+.dc-sim-switch span { display: block; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .12s ease; }
+.dc-sim-switch[aria-checked=true] span { transform: translateX(16px); }
+.dc-sim-status { color: var(--dc-sim-muted); font-size: 12px; min-height: 18px; margin: 8px 0 12px; }
+.dc-sim-actions { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--dc-sim-border); padding-bottom: 12px; }
+.dc-sim-actions button, .dc-sim-scenarios button { border: 1px solid var(--dc-sim-border); border-radius: 8px; background: var(--dc-sim-soft); padding: 6px 9px; }
+.dc-sim-project { border: 0; padding: 12px 0 0; margin: 0; min-width: 0; }
+.dc-sim-project:disabled { opacity: .55; }
+.dc-sim-scenarios { display: grid; gap: 6px; margin: 0 0 12px; }
+.dc-sim-scenarios h3 { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+.dc-sim-scenarios button { text-align: start; }
+.dc-sim-sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-color-scheme: dark) {
+  .dc-sim-launcher, .dc-sim-panel {
+    --dc-sim-bg: #202124; --dc-sim-fg: #f3f4f6; --dc-sim-muted: #b6bbc3;
+    --dc-sim-border: #43464b; --dc-sim-soft: #2d3035; --dc-sim-accent: #83b3ff;
+    color-scheme: dark;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .dc-sim-switch span { transition: none; } }

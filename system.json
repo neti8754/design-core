@@ -46,5 +46,10 @@
     "releasedVersion": null,
     "simulationReleasedVersion": null,
     "policyPath": "docs/versioning.md"
+  },
+  "simulation": {
+    "packagePath": "simulation/package.json",
+    "tagPrefix": "simulation/v",
+    "status": "implemented-unreleased"
   }
 }

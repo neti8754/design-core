@@ -1,0 +1,26 @@
+{
+  "name": "@design-core/simulation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/store.js",
+    "./styles.css": "./src/styles.css"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/store.test.js",
+    "test:browser": "node tests/browser.test.js",
+    "test:all": "npm test && npm run test:browser"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.65.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
