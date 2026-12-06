@@ -51,5 +51,11 @@
     "packagePath": "simulation/package.json",
     "tagPrefix": "simulation/v",
     "status": "implemented-unreleased"
+  },
+  "skill": {
+    "path": "skills/design-core/SKILL.md",
+    "version": "1.0.0",
+    "status": "implemented-unreleased",
+    "contextTool": "tools/skill_context.py"
   }
 }

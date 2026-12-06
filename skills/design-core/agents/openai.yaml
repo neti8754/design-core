@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Core 1"
+  short_description: "Build, verify and evolve reusable UI systems"
+  default_prompt: "Use $design-core to build or improve my interface with the approved Design Core workflow."

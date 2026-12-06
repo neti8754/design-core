@@ -68,6 +68,12 @@ def check(root=ROOT):
         raise ValueError("Unexpected simulation package identity")
     if release["simulationReleasedVersion"] is not None and parse(release["simulationReleasedVersion"]) > current_simulation:
         raise ValueError("Released simulation version cannot exceed current package version")
+    skill = data["skill"]
+    if skill["version"] != system["skillTargetVersion"] or skill["path"] != "skills/design-core/SKILL.md" or skill["contextTool"] != "tools/skill_context.py":
+        raise ValueError("Unexpected skill identity or version")
+    for path in (skill["path"], skill["contextTool"]):
+        if not (root / path).is_file():
+            raise ValueError(f"Missing skill file: {path}")
     for p in [system["architecturePath"], release["policyPath"], "docs/repository-layout.md", "README.md"]:
         if not (root / p).is_file():
             raise ValueError(f"Missing file: {p}")

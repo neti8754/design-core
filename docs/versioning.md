@@ -58,3 +58,5 @@ git push origin refs/tags/<tag>
 הכלי [prototype.py](../tools/prototype.py) מנהל גרסאות draft, אישור לאחר בדיקות בתג annotated מקומי, ענפי חלופות ושחזור ל-worktree נפרד. הוא אינו דוחף ל-GitHub בעצמו. ראו [תהליך העבודה ומפרט החיבורים](prototype-workflow.md).
 
 כלי [target.py](../tools/target.py) מנהל גרסאות אפליקציה עצמאיות, תיוג app/v לאחר אימות ממשק וחיבורים ואישור מפורש, ו-worktree לשחזור. ראו [תהליך מימוש היעד](target-workflow.md).
+
+גרסת קוד המקור של הסקיל נמצאת ב-system.json תחת skill; נתיב SKILL.md הוא skills/design-core/SKILL.md. system.skillReleasedVersion נשאר null עד בדיקות קצה לקצה ושחרור מאושר. קיום קוד מקור אינו התקנה אישית או פרסום.
