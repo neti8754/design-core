@@ -1,0 +1,71 @@
+name: Publish verified Design Core 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/release-v1.0.0.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: design-core-release-1-0-0
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact release preparation
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - name: Validate candidate and atomically publish approved tags
+        shell: bash
+        env:
+          CANDIDATE: "65df0a218a1fb0aaf9662bb9bbf920e3b822b5c3"
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$CANDIDATE"
+          test "$(git diff --name-only "$CANDIDATE" HEAD)" = ".github/workflows/release-v1.0.0.yml"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
+          source_checkout="$RUNNER_TEMP/design-core-source-1"
+          git clone --depth 1 --branch v1.0.0 https://github.com/neti8754/design-core-sources.git "$source_checkout"
+          python3 tools/skill_context.py --source-checkout "$source_checkout" doctor
+          python3 tools/work_index.py --source-index "$source_checkout/index.json" check
+          python3 -m unittest discover -s tests
+          python3 - "$source_checkout" <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, 'tools')
+          import component_build
+          root = pathlib.Path.cwd()
+          for platform in ('react', 'web'):
+              assert component_build.make_plan(root, 'mcpcn/aspect-ratio', platform, pathlib.Path(sys.argv[1]))['decision'] == 'reuse'
+          p = root / 'system.json'
+          cfg = json.loads(p.read_text())
+          assert cfg['system']['status'] == 'release-candidate-verified'
+          assert cfg['system']['skillReleasedVersion'] is None
+          assert cfg['release']['releasedVersion'] is None
+          assert cfg['release']['simulationReleasedVersion'] is None
+          cfg['system'].update(status='released', skillReleasedVersion='1.0.0')
+          cfg['release'].update(releasedVersion='1.0.0', simulationReleasedVersion='1.0.0')
+          cfg['skill']['status'] = 'released'
+          cfg['simulation']['status'] = 'released'
+          p.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + '\n')
+          PY
+          python3 tools/version.py check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add system.json
+          git commit -m "Release Design Core and simulation 1.0.0"
+          tags=(design-core/v1.0.0 simulation/v1.0.0 component/mcpcn/aspect-ratio/contract/v1.0.0 component/mcpcn/aspect-ratio/react/v1.0.0 component/mcpcn/aspect-ratio/web/v1.0.0)
+          refs=()
+          for tag in "${tags[@]}"; do
+            test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
+            git tag -a "$tag" -m "Verified $tag"
+            refs+=("refs/tags/$tag")
+          done
+          git push --atomic origin HEAD:refs/heads/main "${refs[@]}"
+          for tag in "${tags[@]}"; do
+            test "$(git cat-file -t "refs/tags/$tag")" = tag
+            test "$(git ls-remote origin "refs/tags/$tag^{}" | cut -f1)" = "$(git rev-parse HEAD)"
+            echo "Verified annotated release tag: $tag"
+          done
