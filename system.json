@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0.0",
+  "system": {
+    "name": "Design Core",
+    "repository": "neti8754/design-core",
+    "architectureVersion": "1.0.0",
+    "skillTargetVersion": "1.0.0",
+    "skillReleasedVersion": null,
+    "status": "foundation-in-progress",
+    "architecturePath": "DESIGN-CORE-ARCHITECTURE-v1.0.0.md"
+  },
+  "source": {
+    "name": "Design Core Source",
+    "repository": "neti8754/design-core-sources",
+    "version": "1.0.0",
+    "tag": "v1.0.0",
+    "commit": "e097b8b0b90ee882c86e51b5239434ce112008dc",
+    "sourceTreeSha": "3db08a2ad51e353e0c2bcd79c508da489d70f85a",
+    "access": "read-only",
+    "indexPath": "index.json"
+  },
+  "layout": {
+    "components": "components",
+    "sourceNamespaces": [
+      "openai",
+      "ainativekit",
+      "mcpcn",
+      "design-core"
+    ],
+    "platforms": [
+      "react",
+      "android",
+      "ios",
+      "php"
+    ],
+    "simulation": "simulation",
+    "skill": "skills/design-core",
+    "tools": "tools",
+    "tests": "tests",
+    "governance": "docs"
+  },
+  "release": {
+    "tagPrefix": "design-core/v",
+    "releasedVersion": null,
+    "simulationReleasedVersion": null,
+    "policyPath": "docs/versioning.md"
+  }
+}
