@@ -56,3 +56,5 @@ git push origin refs/tags/<tag>
 ## ניהול גרסאות אב־טיפוס בפרויקט
 
 הכלי [prototype.py](../tools/prototype.py) מנהל גרסאות draft, אישור לאחר בדיקות בתג annotated מקומי, ענפי חלופות ושחזור ל-worktree נפרד. הוא אינו דוחף ל-GitHub בעצמו. ראו [תהליך העבודה ומפרט החיבורים](prototype-workflow.md).
+
+כלי [target.py](../tools/target.py) מנהל גרסאות אפליקציה עצמאיות, תיוג app/v לאחר אימות ממשק וחיבורים ואישור מפורש, ו-worktree לשחזור. ראו [תהליך מימוש היעד](target-workflow.md).
