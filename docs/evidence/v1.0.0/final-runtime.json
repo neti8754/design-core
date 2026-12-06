@@ -1,0 +1,28 @@
+{
+  "phase": "final",
+  "geometry": [
+    {
+      "x": 90,
+      "y": 12,
+      "width": 420,
+      "height": 236.25
+    },
+    {
+      "x": 12,
+      "y": 12,
+      "width": 296,
+      "height": 166.5
+    }
+  ],
+  "checks": [
+    "native render",
+    "geometry",
+    "RTL",
+    "responsive",
+    "keyboard focus",
+    "no simulator in DOM/bundle",
+    "actual localStorage write",
+    "reload persistence",
+    "storage denial and no overwrite"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "phase": "prototype",
+  "geometry": [
+    {
+      "x": 90,
+      "y": 12,
+      "width": 420,
+      "height": 236.25
+    },
+    {
+      "x": 12,
+      "y": 12,
+      "width": 296,
+      "height": 166.5
+    }
+  ],
+  "checks": [
+    "clean mode",
+    "small launcher",
+    "scenario",
+    "caption edit",
+    "mock action without storage",
+    "clear",
+    "reset",
+    "disable",
+    "RTL",
+    "responsive",
+    "keyboard focus"
+  ]
+}

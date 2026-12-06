@@ -1,13 +1,105 @@
 {
   "correctionReconciliation": "active",
   "counts": {
-    "byImplementationStatus": {},
-    "byPlatform": {},
-    "components": 0,
-    "implementations": 0
+    "byImplementationStatus": {
+      "validated": 2
+    },
+    "byPlatform": {
+      "react": 1,
+      "web": 1
+    },
+    "components": 1,
+    "implementations": 2
   },
   "designCoreArchitectureVersion": "1.0.0",
-  "entries": [],
+  "entries": [
+    {
+      "componentPath": "components/mcpcn/aspect-ratio/component.json",
+      "contract": {
+        "corrections": {
+          "applied": [],
+          "revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "correctionsCurrent": true,
+        "path": "components/mcpcn/aspect-ratio/contract/specification.json",
+        "revision": "65b9d020452076088599b29b0c485c5fba1ccdd21629dfc71ff1192c16a48fab",
+        "version": "1.0.0"
+      },
+      "corrections": {
+        "general": {
+          "active": [],
+          "historyCount": 0
+        },
+        "react": {
+          "active": [],
+          "historyCount": 0
+        },
+        "web": {
+          "active": [],
+          "historyCount": 0
+        }
+      },
+      "generalCorrectionsPath": "components/mcpcn/aspect-ratio/corrections/general",
+      "id": "mcpcn/aspect-ratio",
+      "implementations": {
+        "react": {
+          "applicableCorrections": {
+            "applied": [],
+            "revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "buildReceiptStatus": "hash-matches",
+          "contractRevision": "65b9d020452076088599b29b0c485c5fba1ccdd21629dfc71ff1192c16a48fab",
+          "contractVersion": "1.0.0",
+          "entryPath": "components/mcpcn/aspect-ratio/implementations/react/src/index.js",
+          "path": "components/mcpcn/aspect-ratio/implementations/react/implementation.json",
+          "reasons": [],
+          "recordedCorrections": {
+            "applied": [],
+            "revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "recordedStatus": "validated",
+          "revision": "9649eecbdb84b71a7681ca4a8ca7e960aa9f5dc50817a3687d9bf6d5f89c17ea",
+          "status": "validated",
+          "version": "1.0.0"
+        },
+        "web": {
+          "applicableCorrections": {
+            "applied": [],
+            "revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "buildReceiptStatus": "hash-matches",
+          "contractRevision": "65b9d020452076088599b29b0c485c5fba1ccdd21629dfc71ff1192c16a48fab",
+          "contractVersion": "1.0.0",
+          "entryPath": "components/mcpcn/aspect-ratio/implementations/web/src/index.js",
+          "path": "components/mcpcn/aspect-ratio/implementations/web/implementation.json",
+          "reasons": [],
+          "recordedCorrections": {
+            "applied": [],
+            "revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "recordedStatus": "validated",
+          "revision": "a2cfd51fc6aae8494e98d4d7a3a295a80bb94dc78d807030bd290dbb055c064a",
+          "status": "validated",
+          "version": "1.0.0"
+        }
+      },
+      "keywords": [
+        "aspect ratio",
+        "ratio",
+        "יחס תמונה"
+      ],
+      "name": "Aspect Ratio",
+      "origin": "source-derived",
+      "purpose": "Maintain a responsive width-to-height ratio.",
+      "recordedStatus": "validated",
+      "source": {
+        "commit": "e097b8b0b90ee882c86e51b5239434ce112008dc",
+        "id": "mcpcn/aspect-ratio",
+        "specificationPath": "specifications/mcpcn/aspect-ratio.json"
+      },
+      "status": "validated"
+    }
+  ],
   "reuseGate": "tools/component_build.py plan",
   "schemaVersion": "1.0.0",
   "sourceSnapshot": {

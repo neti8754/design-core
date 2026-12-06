@@ -1,0 +1,26 @@
+{
+  "componentId": "mcpcn/aspect-ratio",
+  "contractRevision": "65b9d020452076088599b29b0c485c5fba1ccdd21629dfc71ff1192c16a48fab",
+  "contractVersion": "1.0.0",
+  "corrections": {
+    "applied": [],
+    "revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "entryPath": "src/index.js",
+  "platform": "web",
+  "sourceCommit": "e097b8b0b90ee882c86e51b5239434ce112008dc",
+  "status": "validated",
+  "verification": {
+    "buildReceiptSha256": "fd5d3b505ed44934d347a47072079d45a000f9fdbef6f022cae04d93267e5043",
+    "command": "node tests/run.mjs",
+    "correctionEvidence": {},
+    "evidence": [
+      "evidence/build-test.log",
+      "evidence/build-verification.json",
+      "evidence/runtime.json",
+      "evidence/source-review.json"
+    ],
+    "revision": "a2cfd51fc6aae8494e98d4d7a3a295a80bb94dc78d807030bd290dbb055c064a"
+  },
+  "version": "1.0.0"
+}

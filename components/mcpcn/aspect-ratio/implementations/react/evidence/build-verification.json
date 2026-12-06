@@ -1,0 +1,80 @@
+{
+  "command": [
+    "node",
+    "tests/run.mjs"
+  ],
+  "coverage": {
+    "contract/09f6443a9011bbdc607e9c026f1429ecbab2d524efb6026b7a4ffdc7056b5ea1": {
+      "evidence": [
+        "evidence/runtime.json",
+        "evidence/source-review.json"
+      ],
+      "result": "passed"
+    },
+    "contract/4ce355cb3fa01459cde8d37163c388856da605e62f3a436c59e87e3fead373c7": {
+      "evidence": [
+        "evidence/runtime.json",
+        "evidence/source-review.json"
+      ],
+      "result": "passed"
+    },
+    "contract/a38bed03ee558fd8efcabb7c0fb7e60402d5cb3597b1894ee90355f5e68facd5": {
+      "evidence": [
+        "evidence/runtime.json",
+        "evidence/source-review.json"
+      ],
+      "result": "passed"
+    },
+    "contract/b37cf242bcc1d863bba9ec5b57fc2c21c1d2e66e86455dba00d0a937de3d3c92": {
+      "evidence": [
+        "evidence/runtime.json",
+        "evidence/source-review.json"
+      ],
+      "result": "passed"
+    },
+    "source/212361bae17f5c1176e9f614a90333656a392c2d9a8d90c6b1969b01a28a1011": {
+      "evidence": [
+        "evidence/runtime.json",
+        "evidence/source-review.json"
+      ],
+      "result": "passed"
+    },
+    "source/6861117354621f80a7082967cff1e63ca9afc5f63afbf736e48f115c62f8636b": {
+      "evidence": [
+        "evidence/runtime.json",
+        "evidence/source-review.json"
+      ],
+      "result": "passed"
+    },
+    "source/b57a7fa601cda4e1e05834f347a124e985552c452bd92b0f8005ccd385429fd0": {
+      "evidence": [
+        "evidence/runtime.json",
+        "evidence/source-review.json"
+      ],
+      "result": "passed"
+    },
+    "source/cf2b7e436b1a62eaa97e08c1d7e13b482bf77d39e03b480f5619d31a02da5f5a": {
+      "evidence": [
+        "evidence/runtime.json",
+        "evidence/source-review.json"
+      ],
+      "result": "passed"
+    },
+    "source/d9fb7497fa9b7f4feabda4262b1ab3d3a262950846a521b214ff1d646133401a": {
+      "evidence": [
+        "evidence/runtime.json",
+        "evidence/source-review.json"
+      ],
+      "result": "passed"
+    }
+  },
+  "evidenceHashes": {
+    "evidence/runtime.json": "c9ceb93f59afc0389b7f701b3803a15267f4166a8453046242267fe48c491c54",
+    "evidence/source-review.json": "19db2c32010322794cdc5ec4722c6080584cd787a10178aa71060153a2424eb8"
+  },
+  "exitCode": 0,
+  "implementationRevision": "9649eecbdb84b71a7681ca4a8ca7e960aa9f5dc50817a3687d9bf6d5f89c17ea",
+  "implementationVersion": "1.0.0",
+  "inputRevision": "f16928fef879af96696b7d3c7a6a057eec9a2f6d823ea721e08c5831c16eaa6b",
+  "logHash": "200d1a7caa53a5789d8e03ea5b9afdd3c1c173c14b601cde8664ca6bcd1ae8d5"
+}

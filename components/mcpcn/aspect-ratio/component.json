@@ -1,0 +1,24 @@
+{
+  "contract": {
+    "corrections": {
+      "applied": [],
+      "revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "path": "contract/specification.json",
+    "version": "1.0.0"
+  },
+  "id": "mcpcn/aspect-ratio",
+  "keywords": [
+    "aspect ratio",
+    "ratio",
+    "יחס תמונה"
+  ],
+  "name": "Aspect Ratio",
+  "purpose": "Maintain a responsive width-to-height ratio.",
+  "source": {
+    "commit": "e097b8b0b90ee882c86e51b5239434ce112008dc",
+    "id": "mcpcn/aspect-ratio",
+    "specificationPath": "specifications/mcpcn/aspect-ratio.json"
+  },
+  "status": "validated"
+}

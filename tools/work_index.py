@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -34,12 +35,23 @@ def fingerprint(*dirs):
     h = hashlib.sha256()
     for folder in dirs:
         need(folder.is_dir() and not folder.is_symlink(), f"Missing/unsafe directory: {folder}")
-        for p in sorted(folder.rglob("*")):
+        # Installed packages and generated outputs are not source inputs. The
+        # tracked package manifests/lockfiles and build/test configs are inputs.
+        ignored = {"__pycache__", ".git", "node_modules", "dist", "coverage", ".gradle", "build"}
+        paths = []
+        for path, dirs, files in os.walk(folder, followlinks=False):
+            parent = Path(path)
+            for name in list(dirs):
+                if name in ignored:
+                    dirs.remove(name)
+                else:
+                    need(not (parent / name).is_symlink(), f"Symlinks forbidden: {parent / name}")
+            paths.extend(parent / name for name in files if not name.endswith(".pyc"))
+        for p in sorted(paths):
             need(not p.is_symlink(), f"Symlinks forbidden: {p}")
-            if p.is_file() and not any(x in {"__pycache__", ".git"} for x in p.relative_to(folder).parts):
-                name = (folder.name + "/" + p.relative_to(folder).as_posix()).encode()
-                b = p.read_bytes()
-                h.update(len(name).to_bytes(8, "big") + name + len(b).to_bytes(8, "big") + b)
+            name = (folder.name + "/" + p.relative_to(folder).as_posix()).encode()
+            b = p.read_bytes()
+            h.update(len(name).to_bytes(8, "big") + name + len(b).to_bytes(8, "big") + b)
     return h.hexdigest()
 
 def file_inside(base, relative, prefix=None):
@@ -60,7 +72,7 @@ def load_source(path, pin):
     need(len(entries) == len(data["entries"]), "Duplicate source IDs")
     return entries
 
-def generate(root=ROOT, source_index=None):
+def generate(root=ROOT, source_index=None, *, lookup_only=False):
     system = read_json(root / "system.json")
     pin = system["source"]
     namespaces = set(system["layout"]["sourceNamespaces"])
@@ -92,9 +104,12 @@ def generate(root=ROOT, source_index=None):
                 need(source is None, "Original Design Core component must not claim upstream source")
             else:
                 need(isinstance(source, dict) and source.get("id") == identifier and source.get("commit") == pin["commit"], f"Invalid pinned source: {identifier}")
-                if source_entries is None:
-                    source_entries = load_source(source_index, pin)
-                need(identifier in source_entries and source.get("specificationPath") == source_entries[identifier]["specificationPath"], f"Unknown source or specification mismatch: {identifier}")
+                if not (lookup_only and source_index is None):
+                    if source_entries is None:
+                        source_entries = load_source(source_index, pin)
+                    need(identifier in source_entries and source.get("specificationPath") == source_entries[identifier]["specificationPath"], f"Unknown source or specification mismatch: {identifier}")
+                else:
+                    need(isinstance(source.get("specificationPath"), str) and source["specificationPath"], "Missing source specification path")
             journal = corrections.journals(folder)
             general_plan = corrections.plan(journal)
             general_current = corrections.matching(contract.get("corrections"), general_plan)

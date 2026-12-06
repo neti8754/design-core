@@ -49,6 +49,22 @@ class IndexTests(unittest.TestCase):
         self.write(folder + "/implementation.json", m)
         return folder
 
+    def test_fingerprint_prunes_generated_dependencies_but_hashes_lock(self):
+        base = self.root / "inputs"
+        self.write("inputs/package-lock.json", "lock")
+        before = w.fingerprint(base)
+        self.write("inputs/node_modules/pkg/file.js", "generated")
+        self.assertEqual(before, w.fingerprint(base))
+        self.write("inputs/package-lock.json", "changed")
+        self.assertNotEqual(before, w.fingerprint(base))
+
+    def test_lookup_only_defers_source_provenance_not_build(self):
+        pin = self.sys["source"]
+        self.record("mcpcn/real", source={"id":"mcpcn/real","commit":pin["commit"],"specificationPath":"specifications/mcpcn/real.json"})
+        with self.assertRaises(ValueError):
+            w.generate(self.root)
+        self.assertEqual(w.generate(self.root, lookup_only=True)["counts"]["components"], 1)
+
     def test_empty(self):
         d = w.generate(self.root)
         self.assertEqual(d["counts"]["components"], 0)

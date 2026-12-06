@@ -1,0 +1,66 @@
+{
+  "platform": "web",
+  "browser": "Chromium",
+  "checks": [
+    "valid values",
+    "parent resize",
+    "relative div",
+    "slot",
+    "class",
+    "accessible label",
+    "children",
+    "native click",
+    "style override",
+    "invalid ratio no crash"
+  ],
+  "observations": [
+    {
+      "ratio": 1,
+      "box": {
+        "x": 8,
+        "y": 8,
+        "width": 320,
+        "height": 320
+      }
+    },
+    {
+      "ratio": 1.7777777777777777,
+      "box": {
+        "x": 8,
+        "y": 8,
+        "width": 320,
+        "height": 180
+      }
+    },
+    {
+      "ratio": 0.5,
+      "box": {
+        "x": 8,
+        "y": 8,
+        "width": 320,
+        "height": 640
+      }
+    },
+    {
+      "ratio": 1.3333333333333333,
+      "box": {
+        "x": 8,
+        "y": 8,
+        "width": 320,
+        "height": 240
+      }
+    },
+    {
+      "boundary": "0",
+      "computed": "0 / 1"
+    },
+    {
+      "boundary": "-1",
+      "computed": "auto"
+    },
+    {
+      "boundary": "NaN",
+      "computed": "auto"
+    }
+  ]
+}

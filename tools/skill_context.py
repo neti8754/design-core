@@ -52,7 +52,7 @@ def lookup(root, query, platform=None, source_checkout=None, limit=20):
         if source:
             path=Path(tmp)/"index.json"
             path.write_bytes(source.index_bytes)
-        inventory=w.generate(root,path)
+        inventory=w.generate(root,path,lookup_only=True)
     work=w.query(inventory,query)  # retain components even when target implementation is missing
     term=query.casefold()
     def match(entry):
@@ -65,7 +65,7 @@ def lookup(root, query, platform=None, source_checkout=None, limit=20):
                      "contract":row["contract"],"implementations":{k:{"version":x["version"],"status":x["status"],"reasons":x["reasons"]}
                      for k,x in row["implementations"].items() if platform is None or k==platform}}
                      for row in work[:limit]],
-            "sourceChecked":source is not None,"sourceMatches":len(originals) if source else None,
+            "sourceChecked":source is not None,"workSourceProvenanceVerified":source is not None,"sourceMatches":len(originals) if source else None,
             "source":[{k:row.get(k) for k in ("id","name","purpose","specificationPath","sourcePath")} for row in originals[:limit]],
             "reuseRequires":"component_build.py plan; lookup is not an approval or reuse decision"}
 

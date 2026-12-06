@@ -1,0 +1,2 @@
+[data-slot="aspect-ratio"].relative { position: relative; }
+[data-slot="aspect-ratio"][class~="aspect-(--ratio)"] { aspect-ratio: var(--ratio); }

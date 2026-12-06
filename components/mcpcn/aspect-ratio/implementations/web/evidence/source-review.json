@@ -1,0 +1,10 @@
+{
+  "helper": "sources/mcpcn/lib/utils.ts",
+  "original": "sources/mcpcn/components/ui/aspect-ratio.tsx",
+  "review": [
+    "Original destructures ratio and className, uses a relative div, sets --ratio, then spreads native props (explicit style overrides ratio). No conditional branches or internal handlers.",
+    "React uses clsx and tailwind-merge; native web uses native class and style, DOM children and click, explicit attribute map; React-specific props/ref and Tailwind conflict resolution are not native DOM API guarantees.",
+    "No corrections in current journals. No external calls or mock services.",
+    "Generic div has no added interactive role; forwards accessible label. Not an interactive widget or full application accessibility test. Browser checks cover valid ratios, parent resizing, native click, custom class, child, accessible label, override, invalid numerical values."
+  ]
+}

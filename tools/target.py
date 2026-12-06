@@ -181,7 +181,7 @@ def record_component(root, identifier, reason=None, source_checkout=None, work_r
     rows={x["id"]:x for x in existing}
     need(len(rows)==len(existing),"Duplicate component mapping")
     folder=work_root/plan["paths"]["component"]
-    tracked(work_root,[f for f in folder.rglob("*") if f.is_file() and "__pycache__" not in f.parts and ".git" not in f.parts])
+    tracked(work_root,files_under(work_root,[folder.relative_to(work_root).as_posix()]))
     rows[identifier]=row
     p.atomic(root/MAPPING,list(rows.values()))
     return row

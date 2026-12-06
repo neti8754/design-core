@@ -6,7 +6,7 @@
     "architectureVersion": "1.0.0",
     "skillTargetVersion": "1.0.0",
     "skillReleasedVersion": null,
-    "status": "foundation-in-progress",
+    "status": "release-candidate-verified",
     "architecturePath": "DESIGN-CORE-ARCHITECTURE-v1.0.0.md"
   },
   "source": {
@@ -50,12 +50,12 @@
   "simulation": {
     "packagePath": "simulation/package.json",
     "tagPrefix": "simulation/v",
-    "status": "implemented-unreleased"
+    "status": "verified-unreleased"
   },
   "skill": {
     "path": "skills/design-core/SKILL.md",
     "version": "1.0.0",
-    "status": "implemented-unreleased",
+    "status": "verified-unreleased",
     "contextTool": "tools/skill_context.py"
   }
 }

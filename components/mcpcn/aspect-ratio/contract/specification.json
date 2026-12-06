@@ -1,0 +1,11 @@
+{
+  "purpose": "Maintain a responsive width-to-height ratio on a relative-positioned container.",
+  "provenance": "Adapted from mcpcn AspectRatio, MIT; original source and inherited native div props inspected. See LICENSE and component.json.",
+  "states": ["positive finite ratio (required)", "custom class/attributes", "children", "explicit style override", "invalid numeric ratio uses browser CSS fallback rather than promising a valid ratio"],
+  "requiredChecks": [
+    {"subject":"ratio","expected":"Square, landscape, portrait and fractional valid ratios resolve to the correct intrinsic dimensions; changes resize with the parent."},
+    {"subject":"native container","expected":"Render a relative div with data-slot aspect-ratio, children and forwarded class, ID, accessible label and other native attributes."},
+    {"subject":"override","expected":"Explicit user style overrides the generated ratio style as in the original; native interaction and style forwarding are preserved."},
+    {"subject":"boundary","expected":"Invalid or zero ratios are not asserted to be valid; component renders without crashing and uses browser fallback."}
+  ]
+}

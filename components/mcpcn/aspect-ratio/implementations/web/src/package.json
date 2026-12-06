@@ -1,0 +1,1 @@
+{"name":"@design-core/mcpcn-aspect-ratio-web","version":"1.0.0","private":true,"type":"module","exports":{".":"./index.js","./styles.css":"./index.css"},"devDependencies":{"esbuild":"0.28.2","playwright":"1.65.2"}}
