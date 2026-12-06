@@ -6,6 +6,11 @@ import json
 import re
 from pathlib import Path
 
+if __package__:
+    from . import corrections
+else:
+    import corrections
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VER = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
@@ -90,6 +95,9 @@ def generate(root=ROOT, source_index=None):
                 if source_entries is None:
                     source_entries = load_source(source_index, pin)
                 need(identifier in source_entries and source.get("specificationPath") == source_entries[identifier]["specificationPath"], f"Unknown source or specification mismatch: {identifier}")
+            journal = corrections.journals(folder)
+            general_plan = corrections.plan(journal)
+            general_current = corrections.matching(contract.get("corrections"), general_plan)
             implementations = {}
             implbase = folder / "implementations"
             if implbase.exists():
@@ -98,7 +106,10 @@ def generate(root=ROOT, source_index=None):
                     if not impl.is_dir():
                         continue
                     target = impl.name
-                    need(not impl.is_symlink() and SLUG.fullmatch(target) and target != "contract", f"Invalid platform: {target}")
+                    need(not impl.is_symlink() and SLUG.fullmatch(target) and target not in {"contract", "general"}, f"Invalid platform: {target}")
+                    if not (impl / "implementation.json").exists() and {p.name for p in impl.iterdir()} == {"corrections"}:
+                        # A target may have requirements before its first implementation.
+                        continue
                     m = read_json(impl / "implementation.json")
                     need(m["componentId"] == identifier and m["platform"] == target, f"Implementation identity mismatch: {impl}")
                     need(m["status"] in STATES, f"Invalid implementation status: {impl}")
@@ -110,6 +121,11 @@ def generate(root=ROOT, source_index=None):
                     reasons = []
                     if contract_revision != m["contractRevision"] or contract_version != recorded_contract:
                         reasons.append("contract-changed")
+                    target_plan = corrections.plan(journal, target)
+                    if c["status"] == "validated" and not general_current:
+                        reasons.append("contract-corrections-changed")
+                    if m["status"] == "validated" and not corrections.matching(m.get("corrections"), target_plan):
+                        reasons.append("applicable-corrections-changed")
                     if m["status"] == "validated":
                         v = m["verification"]
                         need(isinstance(v["revision"], str) and HASH.fullmatch(v["revision"]), "Invalid verification revision")
@@ -117,23 +133,37 @@ def generate(root=ROOT, source_index=None):
                         need(isinstance(v["evidence"], list) and v["evidence"], "Validated implementation requires evidence")
                         for p in v["evidence"]:
                             file_inside(impl, p)
+                        # A matching receipt is not sufficient: every applicable correction
+                        # must have a corresponding test evidence path.
+                        if corrections.matching(m.get("corrections"), target_plan):
+                            evidence = v.get("correctionEvidence")
+                            need(evidence is None or isinstance(evidence, dict), "Invalid correction evidence")
+                            if evidence is None or set(evidence) != {e["id"] for e in target_plan["applied"]}:
+                                reasons.append("correction-evidence-missing")
+                            else:
+                                for paths in evidence.values():
+                                    need(isinstance(paths, list) and paths, "Correction evidence must be nonempty")
+                                    for path in paths:
+                                        need(path in v["evidence"], "Correction evidence must reference verification evidence")
                         if v["revision"] != revision:
                             reasons.append("implementation-changed")
                     status = ("deprecated" if "deprecated" in (m["status"], c["status"]) else
                               "stale" if reasons else "draft" if "draft" in (m["status"], c["status"]) else
-                              "pending-correction-validation")
+                              "validated")
                     implementations[target] = {
                         "path": (impl / "implementation.json").relative_to(root).as_posix(),
                         "version": version(m["version"]), "recordedStatus": m["status"],
                         "status": status, "reasons": reasons, "revision": revision,
                         "contractVersion": recorded_contract, "contractRevision": m["contractRevision"],
                         "entryPath": (impl / m["entryPath"]).relative_to(root).as_posix(),
+                        "applicableCorrections": corrections.receipt(target_plan),
+                        "recordedCorrections": m.get("corrections"),
                     }
             entries.append({
                 "id": identifier, "name": c["name"], "purpose": c["purpose"], "keywords": c["keywords"],
                 "origin": "design-core" if source is None else "source-derived", "source": source,
                 "componentPath": (folder / "component.json").relative_to(root).as_posix(),
-                "status": c["status"], "contract": {"version": contract_version, "revision": contract_revision, "path": (folder / contract["path"]).relative_to(root).as_posix()},
+                "recordedStatus": c["status"], "status": "stale" if c["status"] == "validated" and not general_current else c["status"], "corrections": corrections.summary(journal), "contract": {"version": contract_version, "revision": contract_revision, "corrections": corrections.receipt(general_plan), "correctionsCurrent": general_current, "path": (folder / contract["path"]).relative_to(root).as_posix()},
                 "generalCorrectionsPath": (folder / "corrections/general").relative_to(root).as_posix(),
                 "implementations": implementations,
             })
@@ -147,7 +177,7 @@ def generate(root=ROOT, source_index=None):
         "schemaVersion": "1.0.0", "designCoreArchitectureVersion": system["system"]["architectureVersion"],
         "status": "generated-work-inventory",
         "sourceSnapshot": {k: pin[k] for k in ("repository", "version", "tag", "commit", "sourceTreeSha", "indexPath", "indexBlobSha")},
-        "correctionReconciliation": "not-implemented-yet",
+        "correctionReconciliation": "active",
         "counts": {"components": len(entries), "implementations": sum(targets.values()), "byPlatform": targets, "byImplementationStatus": states},
         "entries": entries,
     }

@@ -2,11 +2,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
-import shutil
+import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 spec = importlib.util.spec_from_file_location("work_index", ROOT / "tools/work_index.py")
 w = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(w)
@@ -31,7 +32,7 @@ class IndexTests(unittest.TestCase):
 
     def record(self, ident="design-core/demo", status="draft", source=None):
         base = "components/" + ident
-        self.write(base + "/component.json", {"id": ident, "name": "Demo", "purpose": "Example", "keywords": ["כפתור"], "status": status, "source": source, "contract": {"version": "1.0.0", "path": "contract/specification.json"}})
+        self.write(base + "/component.json", {"id": ident, "name": "Demo", "purpose": "Example", "keywords": ["כפתור"], "status": status, "source": source, "contract": {"version": "1.0.0", "path": "contract/specification.json", "corrections": w.corrections.receipt(w.corrections.plan({"general": {"active": []}}))}})
         self.write(base + "/contract/specification.json", {"states": ["default", "disabled"]})
         return base
 
@@ -43,7 +44,8 @@ class IndexTests(unittest.TestCase):
         m = {"componentId": ident, "platform": platform, "version": "1.0.0", "status": status, "entryPath": "src/entry.txt", "contractVersion": "1.0.0", "contractRevision": w.fingerprint(self.root / base / "contract"), "sourceCommit": source_commit}
         if status == "validated":
             self.write(folder + "/evidence/result.txt", "fixture result")
-            m["verification"] = {"revision": revision, "command": "fixture test", "evidence": ["evidence/result.txt"]}
+            m["verification"] = {"revision": revision, "command": "fixture test", "evidence": ["evidence/result.txt"], "correctionEvidence": {}}
+            m["corrections"] = w.corrections.receipt(w.corrections.plan(w.corrections.journals(self.root / base), platform))
         self.write(folder + "/implementation.json", m)
         return folder
 
@@ -66,7 +68,7 @@ class IndexTests(unittest.TestCase):
     def test_contract_change(self):
         base = self.record(status="validated")
         self.implementation(base, status="validated")
-        self.assertEqual(w.generate(self.root)["entries"][0]["implementations"]["react"]["status"], "pending-correction-validation")
+        self.assertEqual(w.generate(self.root)["entries"][0]["implementations"]["react"]["status"], "validated")
         self.write(base + "/contract/specification.json", {"states": ["new"]})
         m = w.generate(self.root)["entries"][0]["implementations"]["react"]
         self.assertEqual(m["status"], "stale")
