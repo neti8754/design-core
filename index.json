@@ -1,0 +1,22 @@
+{
+  "correctionReconciliation": "not-implemented-yet",
+  "counts": {
+    "byImplementationStatus": {},
+    "byPlatform": {},
+    "components": 0,
+    "implementations": 0
+  },
+  "designCoreArchitectureVersion": "1.0.0",
+  "entries": [],
+  "schemaVersion": "1.0.0",
+  "sourceSnapshot": {
+    "commit": "e097b8b0b90ee882c86e51b5239434ce112008dc",
+    "indexBlobSha": "ae7528126b024d382513939b4c955c6976d09afe",
+    "indexPath": "index.json",
+    "repository": "neti8754/design-core-sources",
+    "sourceTreeSha": "3db08a2ad51e353e0c2bcd79c508da489d70f85a",
+    "tag": "v1.0.0",
+    "version": "1.0.0"
+  },
+  "status": "generated-work-inventory"
+}

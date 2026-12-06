@@ -17,7 +17,8 @@
     "commit": "e097b8b0b90ee882c86e51b5239434ce112008dc",
     "sourceTreeSha": "3db08a2ad51e353e0c2bcd79c508da489d70f85a",
     "access": "read-only",
-    "indexPath": "index.json"
+    "indexPath": "index.json",
+    "indexBlobSha": "ae7528126b024d382513939b4c955c6976d09afe"
   },
   "layout": {
     "components": "components",
@@ -37,7 +38,8 @@
     "skill": "skills/design-core",
     "tools": "tools",
     "tests": "tests",
-    "governance": "docs"
+    "governance": "docs",
+    "workIndex": "index.json"
   },
   "release": {
     "tagPrefix": "design-core/v",
