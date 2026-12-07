@@ -32,7 +32,7 @@ class SkillMetadataTests(unittest.TestCase):
 
     def test_doctor_reports_unreleased_and_pins(self):
         result=s.doctor(ROOT)
-        self.assertEqual(result["skillVersion"],"1.0.0")
+        self.assertEqual(result["skillVersion"],s.SKILL_VERSION)
         self.assertEqual(result["sourcePin"]["access"],"read-only")
         self.assertIn("skillReleasedVersion",result)
         self.assertFalse(result["sourceCheckoutVerified"])

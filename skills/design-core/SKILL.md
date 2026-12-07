@@ -5,7 +5,7 @@ description: Design Core 1 UI development and reusable component system. Use for
 
 # Design Core 1
 
-Skill workflow version **1.0.0**. Execute requested work, not merely a plan or a tutorial. Use the project's existing tools and the Design Core tools for deterministic gates. Respond in the user's language; keep updates brief. Do not ask for routine implementation choices. Ask only when a consequential design decision, target, selected approval, or authorization is missing.
+Skill workflow version **1.0.1**. Execute requested work, not merely a plan or a tutorial. Use the project's existing tools and the Design Core tools for deterministic gates. Respond in the user's language; keep updates brief. Do not ask for routine implementation choices. Ask only when a consequential design decision, target, selected approval, or authorization is missing.
 
 ## Non-negotiable boundaries
 

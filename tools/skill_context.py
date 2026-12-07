@@ -16,14 +16,15 @@ else:
     import work_index as w
 
 ROOT=Path(__file__).resolve().parents[1]
-SKILL_VERSION="1.0.0"
+ARCHITECTURE_VERSION="1.0.0"
+SKILL_VERSION="1.0.1"
 FAILURES=(ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError)
 
 
 def doctor(root=ROOT, source_checkout=None):
     v.check(root)
     cfg=w.read_json(root/"system.json")
-    w.need(cfg["system"]["architectureVersion"]==SKILL_VERSION and cfg["skill"]["version"]==SKILL_VERSION,
+    w.need(cfg["system"]["architectureVersion"]==ARCHITECTURE_VERSION and cfg["skill"]["version"]==SKILL_VERSION,
            "Design Core work repository is incompatible with this skill version")
     head=p.git(root,"rev-parse","HEAD",check=False)
     top=p.git(root,"rev-parse","--show-toplevel",check=False)
