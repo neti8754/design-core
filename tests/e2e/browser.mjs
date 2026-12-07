@@ -34,9 +34,12 @@ try {
   assert.equal(await save.isDisabled(),true);
   await sw.click();await page.getByRole('button',{name:'מלא דוגמה'}).click();
   await page.waitForFunction(()=>document.querySelector('#caption').value==='דוגמה');
+  await page.getByRole('button',{name:'מלא דוגמה'}).press('Escape');
+  await sw.waitFor({state:'hidden'});
   await input.fill('נערך');await page.waitForFunction(()=>document.querySelector('[data-slot=aspect-ratio]').textContent==='נערך');
   await save.click();await status.getByText('נשמר בסימולציה').waitFor();
   assert.equal(await page.evaluate(()=>localStorage.length),0);
+  await launcher.click();
   await page.getByRole('button',{name:'נקה נתוני דמה'}).click();await page.waitForFunction(()=>document.querySelector('#caption').value==='');
   await page.getByRole('button',{name:'אפס לברירת המחדל'}).click();await page.waitForFunction(()=>document.querySelector('#caption').value==='התחלה');
   await sw.click();await page.waitForFunction(()=>document.querySelector('#caption').value==='');
