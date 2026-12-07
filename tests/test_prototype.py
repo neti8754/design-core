@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import test_work_index
 import prototype as p
 
@@ -14,6 +15,7 @@ class PrototypeTests(unittest.TestCase):
         self.root=Path(self.tmp.name)/"project"
         self.root.mkdir()
         self.git("init","-q")
+        self.git("config","core.autocrlf","false")
         self.git("config","user.name","Fixture")
         self.git("config","user.email","fixture@example.invalid")
         self.write("README.md","Fixture")
@@ -40,6 +42,10 @@ class PrototypeTests(unittest.TestCase):
             "id":"home","name":"Home","states":["empty","filled"],"codeRefs":["prototype/src/App.jsx"]}],
             flows=[{"id":"save","name":"Save","steps":["Fill form","Save"],"expected":"Saved"}])
         self.write(p.MANIFEST,m)
+        usage=p.components.initial()
+        usage["screens"]={"home":[]}
+        usage["sourceException"]={"reason":"Layout-only lifecycle fixture", "userApproval":"Synthetic fixture approval"}
+        self.write(p.components.USAGE,usage)
         self.write("prototype/src/App.jsx","// @dc-binding save.button\n// @dc-binding save.action\n// @dc-binding profile\nexport default function App() {}")
         self.write("prototype/package.json",{"dependencies":{"react":"19.3.1","react-dom":"19.3.1"},"scripts":{"dev":"fixture","test":"fixture"}})
         self.write("prototype/package-lock.json",{})
@@ -70,6 +76,154 @@ class PrototypeTests(unittest.TestCase):
         self.verify()
         self.commit("verified draft")
         return p.approve(self.root,"User approved fixture")
+
+
+    def locked_component(self, render):
+        self.populate()
+        m=p.manifest(self.root)
+        ident="mcpcn/aspect-ratio"
+        work=p.ROOT
+        commit=p.git(work,"rev-parse","refs/tags/design-core/v1.0.0^{commit}")
+        prefix=f"components/{ident}/implementations/react/"
+        build=json.loads(p.components.git_blob(work,commit,prefix+"implementation.json"))
+        m["dependencies"]["components"]=[{
+            "id":ident, "platform":"react", "commit":commit, **{key:build[key] for key in
+                ("contractVersion","sourceCommit","corrections")},
+            "implementationVersion":build["version"],
+        }]
+        self.write(p.MANIFEST,m)
+        dest="prototype/vendor/ratio"
+        for name in p.git(work,"ls-tree","-r","--name-only",commit,"--",prefix+"src").splitlines():
+            self.write(dest+"/"+name.removeprefix(prefix+"src/"),"").write_bytes(
+                p.components.git_blob(work,commit,name))
+        usage=p.components.initial()
+        usage["implementations"]={ident:dest}
+        usage["screens"]={"home":[ident]}
+        self.write(p.components.USAGE,usage)
+        code=m["entryPath"]
+        markers=(self.root/code).read_text(encoding="utf-8")
+        self.write(code, "import { AspectRatio as Ratio } from '../vendor/ratio/index.js';\n"+
+                   markers.split("export default")[0]+"export default function App() { "+render+" }\n")
+        return code, usage
+
+    def test_empty_component_list_requires_explicit_exception(self):
+        self.populate()
+        self.write(p.components.USAGE,{**p.components.initial(),"screens":{"home":[]}})
+        with self.assertRaisesRegex(ValueError,"No React component from the locked source"):
+            p.checklist(self.root)
+
+    def test_verified_component_render_and_approval(self):
+        self.locked_component("return <Ratio ratio={1} />;")
+        checks=p.checklist(self.root)
+        self.assertIn("component-use/home/mcpcn/aspect-ratio",checks)
+        self.verify()
+        self.commit("using pinned component")
+        self.assertEqual(p.approve(self.root,"Fixture approval")["status"],"approved")
+
+    def test_import_without_render_and_shadowed_import_rejected(self):
+        for render in ["return <main />;", "const Ratio=() => null; return <Ratio />;"]:
+            with self.subTest(render=render):
+                self.locked_component(render)
+                with self.assertRaisesRegex(ValueError,"not rendered"):
+                    p.checklist(self.root)
+
+    def test_component_in_unreachable_file_is_rejected(self):
+        code,_=self.locked_component("return <Ratio />;")
+        app=self.root/code
+        self.write("prototype/src/Unused.jsx", "import { AspectRatio as Ratio } from '../vendor/ratio/index.js';\n"
+                   "export default function Unused() { return <Ratio />; }")
+        self.write(code,app.read_text(encoding="utf-8").split("export default")[0]+
+                   "export default function App() { return <main />; }")
+        with self.assertRaisesRegex(ValueError,"not rendered"):
+            p.checklist(self.root)
+
+    def test_changed_vendor_bytes_rejected(self):
+        self.locked_component("return <Ratio />;")
+        self.write("prototype/vendor/ratio/index.css","/* substitution */")
+        with self.assertRaisesRegex(ValueError,"Vendored React source differs"):
+            p.checklist(self.root)
+
+    def test_direct_native_substitute_and_stale_exception(self):
+        code,usage=self.locked_component("return <><Ratio /><button>Substitute</button></>;")
+        with self.assertRaisesRegex(ValueError,"Unapproved local UI substitute button"):
+            p.checklist(self.root)
+        usage["nativeExceptions"]=[{"file":code,"control":"button",
+            "reason":"Intentional fallback in the isolated fixture","userApproval":"Synthetic fixture approval"}]
+        self.write(p.components.USAGE,usage)
+        p.checklist(self.root)
+        usage["nativeExceptions"][0]["control"]="input"
+        self.write(p.components.USAGE,usage)
+        with self.assertRaisesRegex(ValueError,"Unapproved local UI substitute button"):
+            p.checklist(self.root)
+
+    def test_computed_factory_alias_and_aria_role(self):
+        code,_=self.locked_component("return h('main',null,h(Ratio),h('div',{role:'button'}));")
+        app=self.root/code
+        self.write(code,"import React from 'react'; const h = React.createElement;\n"+
+                   app.read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValueError,"Unapproved local UI substitute role:button"):
+            p.checklist(self.root)
+
+    def test_independent_component_does_not_count_as_a_locked_source(self):
+        self.populate()
+        m=p.manifest(self.root)
+        m["dependencies"]["components"]=[{
+            "id":"design-core/independent", "platform":"react", "commit":"a"*40, "sourceCommit":None,
+            "contractVersion":"1.0.0", "implementationVersion":"1.0.0",
+            "corrections":{"revision":p.digest(p.canon([])),"applied":[]}
+        }]
+        self.write(p.MANIFEST,m)
+        with self.assertRaisesRegex(ValueError,"Independent reusable components"):
+            p.checklist(self.root)
+
+    def test_external_ui_substitute_is_rejected(self):
+        code,_=self.locked_component("return <><Ratio /><ForeignButton /></>;")
+        app=self.root/code
+        self.write(code,"import { Button as ForeignButton } from 'another-ui-kit';\n" +
+                   app.read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValueError,"Unapproved local UI substitute external:another-ui-kit"):
+            p.checklist(self.root)
+
+    def test_allow_exact_vendored_simulation_only(self):
+        code,usage=self.locked_component("return <><Ratio /><SimulationToolbar /></>;")
+        m=p.manifest(self.root)
+        work=p.ROOT
+        commit=p.git(work,"rev-parse","refs/tags/design-core/v1.0.0^{commit}")
+        m["dependencies"]["simulation"]["commit"]=commit
+        self.write(p.MANIFEST,m)
+        folder="prototype/vendor/simulation"
+        for name in ("index.js","store.js","styles.css"):
+            self.write(folder+"/"+name,"").write_bytes(
+                p.components.git_blob(work,commit,"simulation/src/"+name))
+        usage["simulationSource"]=folder
+        self.write(p.components.USAGE,usage)
+        app=self.root/code
+        self.write(code,"import { SimulationToolbar } from '../vendor/simulation/index.js';\n" +
+                   app.read_text(encoding="utf-8"))
+        p.checklist(self.root)
+        self.write(folder+"/index.js","export function SimulationToolbar() {}")
+        with self.assertRaisesRegex(ValueError,"Vendored simulation differs"):
+            p.checklist(self.root)
+
+    def approve_legacy_fixture(self):
+        (self.root/p.components.USAGE).unlink()
+        strict_checklist=p.checklist
+        def old_checklist(root, historical=False):
+            cases=strict_checklist(root,historical=historical)
+            cases.pop("review/component-style-parity",None)
+            return cases
+        with mock.patch.object(p.components,"audit",return_value={}), mock.patch.object(p,"checklist",old_checklist):
+            self.verify()
+            self.commit("fixture predating component-usage policy")
+            return p.approve(self.root,"Fixture historical approval")
+
+    def test_legacy_snapshot_stays_readable_and_next_draft_applies_gate(self):
+        self.populate()
+        self.approve_legacy_fixture()
+        self.assertEqual(p.resolve_approved(self.root,"1.0.0")[1]["status"],"approved")
+        p.next_draft(self.root,"patch")
+        with self.assertRaisesRegex(ValueError,"Declare locked component usages"):
+            p.checklist(self.root)
 
     def test_init_draft_no_overwrite(self):
         self.assertEqual(p.manifest(self.root)["version"],"1.0.0")

@@ -19,7 +19,7 @@ Skill workflow version **1.0.0**. Execute requested work, not merely a plan or a
 
 1. Read [bootstrap](references/bootstrap.md) to locate the compatible work and source repositories and run the read-only context tool. Use a separate Git checkout per repository, not a mutable source branch. Do not install or release the skill merely by using it.
 2. If the request involves a project, run `python3 <work>/tools/skill_context.py status --project <project>`. Respect existing draft, approved snapshots and independent application state. Use the request to choose a route; available actions do not imply user authorization.
-3. Load only the reference for the requested work. If the user requests a complete new UI or redesign, start with React prototype unless they explicitly request production implementation from an already approved prototype. Use existing reusable components rather than ad hoc substitutes.
+3. Load only the reference for the requested work. If the user requests a complete new UI or redesign, start with React prototype unless they explicitly request production implementation from an already approved prototype. For every UI build or redesign, resolve visible reusable components against the pinned source before writing project UI. The prototype route requires locked-source usage, verified React implementations and the component audit. An empty work-library search does not resolve a source lookup.
 
 | Request | Route |
 |---|---|
@@ -31,6 +31,7 @@ For an app change, distinguish a UI/interaction design change requiring prototyp
 
 ## Core rules shared by routes
 
+- Project code owns composition, copy and business behavior. Visual primitives come from the pinned source when suitable, with approved active corrections. Use the component route for missing implementations. Get explicit approval for departures from the pinned design and record the exact exception before presenting the UI as Design Core.
 - Classify corrections: general design/behavior applies across relevant targets; platform-specific technical/functional fixes are local and justified; project-only changes stay in that project. Create a custom reusable component under `design-core/<slug>` only when no suitable pinned source exists. Do not conflate same-name source components.
 - Plan from the pinned original and all active applicable corrections, not from accumulated patches to old code. For an independent component, use its own contract. Port native target primitives without copying React-specific technical fixes. Preserve every supported state, variant and relevant interaction.
 - Verify actual commands, all explicit coverage cases, code and evidence before recording validated metadata. If a gate fails, diagnose and iterate; don't bypass it, claim success, or hide limitations. Tests are not evidence of unrelated behavior.

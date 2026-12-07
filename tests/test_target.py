@@ -175,7 +175,8 @@ class MappingTests(unittest.TestCase):
         sha=t.p.git(work.root,"rev-parse","HEAD")
         m=t.p.manifest(proto.root)
         m["dependencies"]["components"]=[{"id":work.id,"platform":"react","contractVersion":"1.0.0","implementationVersion":"1.0.0","commit":sha,"sourceCommit":None,"corrections":t.c.receipt(t.c.plan({"general":{"active":[]}}))}]
-        proto.write(t.p.MANIFEST,m);proto.verify();proto.commit("verified");t.p.approve(proto.root,"Approved")
+        # This target fixture exercises a previously approved prototype and an actual verified Android mapping.
+        proto.write(t.p.MANIFEST,m);proto.approve_legacy_fixture()
         t.init(proto.root,"1.0.0","android",["app/src"],["app/tests"],"Request")
         self.assertEqual(t.component_plan(proto.root,work_root=work.root)[0]["decision"],"reuse")
         row=t.record_component(proto.root,work.id,work_root=work.root)

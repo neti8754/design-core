@@ -93,6 +93,8 @@ def status(root):
                 sha,record=p.resolve_approved(root,data["version"])
                 w.need(record==data and not p.git(root,"diff",sha,"--","prototype"),"Active prototype differs from approved tag")
             state["approvedSnapshot"]=attempt(approved)
+            if state["approvedSnapshot"]["valid"]:
+                state["verification"]={"valid":True}
             state["availableActions"]=["inspect-approved","restore-approved","new-prototype-version","start-target-only-if-explicitly-requested"] if state["approvedSnapshot"]["valid"] else ["repair-or-restore-approved-snapshot"]
         else:
             state["availableActions"]=["continue-same-draft","verify-prototype"]

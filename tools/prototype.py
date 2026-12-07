@@ -12,8 +12,9 @@ import tempfile
 import tarfile
 
 if __package__:
-    from . import version, work_index as w
+    from . import prototype_components as components, version, work_index as w
 else:
+    import prototype_components as components
     import version
     import work_index as w
 
@@ -81,7 +82,7 @@ def project(path):
             repository = None
         need(repository != "neti8754/design-core", "Use a separate project, not Design Core")
     for p in [root / "prototype", root / MANIFEST, root / CONNECTIONS, root / "prototype/simulation",
-              root / "prototype/evidence", root / BINDINGS, root / RECEIPT, root / LOG]:
+              root / "prototype/evidence", root / BINDINGS, root / RECEIPT, root / LOG, root / components.USAGE]:
         need(not p.is_symlink(), f"Unsafe project path: {p}")
     return root
 
@@ -131,6 +132,7 @@ def init(root, name, design_commit, simulation_commit=None):
     atomic(root / MANIFEST, data)
     atomic(root / CONNECTIONS, {"schemaVersion": "1.0.0", "entries": [], "noConnectionsReason": None})
     atomic(root / BINDINGS, [])
+    atomic(root / components.USAGE, components.initial())
     for directory in ("src", "mock", "tests", "evidence"):
         p = root / "prototype" / directory
         p.mkdir()
@@ -265,7 +267,7 @@ def validate(root, ready=False):
     return data, entries, screens, flows
 
 
-def checklist(root):
+def checklist(root, historical=False):
     data, entries, screens, flows = validate(root, True)
     result = {}
     def add(key, expected):
@@ -277,6 +279,9 @@ def checklist(root):
             add("screen/" + key + "/" + digest(state.encode()), state)
     for key, row in flows.items():
         add("flow/" + key, row["expected"])
+    if not (historical and data["status"] == "approved" and not (root / components.USAGE).exists()):
+        result.update(components.audit(root, data, ROOT))
+        add("review/component-style-parity", "Review all reusable visible roles against the locked design in browser states, including layout-sensitive, RTL and responsive variants.")
     for key, row in entries.items():
         add("connection/" + key, row["expected"])
         for kind in ("states", "errors"):
@@ -354,8 +359,8 @@ def verify(root, coverage_path, command, timeout=600):
     return {"status":"verified", "version":data["version"], "checks":len(checks)}
 
 
-def check_receipt(root):
-    checks = checklist(root)
+def check_receipt(root, historical=False):
+    checks = checklist(root, historical=historical)
     data = manifest(root)
     r = w.read_json(root / RECEIPT)
     need(r["version"] == data["version"] and r["inputRevision"] == fingerprint(root) and r["exitCode"] == 0 and argv(r["command"]), "Prototype verification is stale")
@@ -372,13 +377,13 @@ def validate_snapshot(root, sha):
     archive = git(root, "archive", "--format=tar", sha, "prototype", check=False)
     need(archive.returncode == 0, "Unable to read tagged snapshot")
     with tempfile.TemporaryDirectory() as temporary:
-        path = Path(temporary)
+        path = Path(temporary).resolve()
         with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
             for item in tar.getmembers():
                 dest = (path / item.name).resolve()
                 need(dest.is_relative_to(path) and (item.isfile() or item.isdir()), "Unsafe tagged prototype archive")
             tar.extractall(path, filter="data")
-        check_receipt(path)
+        check_receipt(path, historical=True)
         return manifest(path)
 
 
@@ -406,11 +411,6 @@ def approve(root, confirmation):
     need(text(confirmation), "Explicit user approval text required")
     clean(root)
     data, *_ = validate(root, True)
-    check_receipt(root)
-    require_tracked(root)
-    if data["base"] is not None:
-        base, _ = resolve_approved(root, data["base"]["version"])
-        need(base == data["base"]["commit"] and git(root,"merge-base","--is-ancestor",base,"HEAD",check=False).returncode == 0, "Draft base does not match approved ancestor")
     name = tag(data["version"])
     existing = git(root,"show-ref","--verify","--quiet","refs/tags/"+name,check=False)
     if existing.returncode == 0:
@@ -418,6 +418,11 @@ def approve(root, confirmation):
         need(data["status"] == "approved" and data == approved and not git(root,"diff",commit,"--","prototype"), "Tag already exists for another snapshot; cannot overwrite")
         return {"version":data["version"],"tag":name,"commit":commit,"status":"approved"}
     need(existing.returncode in {1, 128}, "Unable to check tag")
+    check_receipt(root)
+    require_tracked(root)
+    if data["base"] is not None:
+        base, _ = resolve_approved(root, data["base"]["version"])
+        need(base == data["base"]["commit"] and git(root,"merge-base","--is-ancestor",base,"HEAD",check=False).returncode == 0, "Draft base does not match approved ancestor")
     # Recovery: if commit succeeded but tag creation failed, the same explicit approval can retry.
     if data["status"] == "draft":
         before = (root / MANIFEST).read_bytes()
@@ -484,6 +489,7 @@ def main():
     subs=parser.add_subparsers(dest="command",required=True)
     p=subs.add_parser("init");p.add_argument("--name",required=True);p.add_argument("--design-core-commit",required=True);p.add_argument("--simulation-commit")
     subs.add_parser("status");subs.add_parser("list");subs.add_parser("checklist");subs.add_parser("check")
+    subs.add_parser("audit-components")
     p=subs.add_parser("verify");p.add_argument("--coverage",type=Path,required=True);p.add_argument("--timeout",type=int,default=600);p.add_argument("--test-command",nargs=argparse.REMAINDER,required=True)
     p=subs.add_parser("approve");p.add_argument("--confirmation",required=True)
     p=subs.add_parser("next");p.add_argument("change",choices=["major","minor","patch"]);p.add_argument("--from-version");p.add_argument("--worktree",type=Path)
@@ -496,6 +502,9 @@ def main():
         elif a.command=="status":
             data,*_=validate(root);result={"manifest":data,"gitClean":not git(root,"status","--porcelain")}
         elif a.command=="checklist": result=checklist(root)
+        elif a.command=="audit-components":
+            data,*_=validate(root, True)
+            result={"status":"audited","checks":components.audit(root,data,ROOT)}
         elif a.command=="check": result={"status":"verified","version":check_receipt(root)["version"]}
         elif a.command=="verify": result=verify(root,a.coverage.resolve(),a.test_command,a.timeout)
         elif a.command=="approve": result=approve(root,a.confirmation)

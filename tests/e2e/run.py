@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 import prototype as p,target as t,component_build as b,skill_context as s
 def run(source, demo):
-    demo.mkdir(); p.git(demo,'init','-q');p.git(demo,'config','user.name','E2E fixture');p.git(demo,'config','user.email','e2e@example.invalid')
+    demo.mkdir(); p.git(demo,'init','-q');p.git(demo,'config','core.autocrlf','false');p.git(demo,'config','user.name','E2E fixture');p.git(demo,'config','user.email','e2e@example.invalid')
     def write(path,content):
         f=demo/path;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(content)
     def js(path,data): write(path,json.dumps(data,ensure_ascii=False,indent=2)+'\n')
@@ -37,9 +37,18 @@ def run(source, demo):
         else:d['bindingId']=id
         entries.append(d)
     js(p.CONNECTIONS,{'schemaVersion':'1.0.0','entries':entries,'noConnectionsReason':None})
-    for file in ('index.js','index.css'):copy(component/'implementations/react/src'/file,'prototype/vendor/ratio/'+file)
+    usage=p.components.initial();usage['implementations']={ident:'prototype/vendor/ratio'};usage['screens']={'preview':[ident]}
+    usage['nativeExceptions']=[{'file':m['entryPath'],'control':tag,'reason':'Native control in an isolated integration fixture','userApproval':'Synthetic fixture exception'} for tag in ('input','button')]
+    usage['simulationSource']='prototype/vendor/simulation'
+    js(p.components.USAGE,usage)
+    prefix=f'components/{ident}/implementations/react/src/'
+    for file in p.git(ROOT,'ls-tree','-r','--name-only',h,'--',prefix).splitlines():
+        out=demo/'prototype/vendor/ratio'/file.removeprefix(prefix);out.parent.mkdir(parents=True,exist_ok=True)
+        out.write_bytes(p.components.git_blob(ROOT,h,file))
     copy(component/'contract/LICENSE','prototype/vendor/ratio/LICENSE')
-    for file in ('index.js','store.js','styles.css'):copy(ROOT/'simulation/src'/file,'prototype/vendor/simulation/'+file)
+    for file in ('index.js','store.js','styles.css'):
+        out=demo/'prototype/vendor/simulation'/file;out.parent.mkdir(parents=True,exist_ok=True)
+        out.write_bytes(p.components.git_blob(ROOT,h,'simulation/src/'+file))
     pkg=json.loads((component/'implementations/react/src/package.json').read_text());pkg['scripts']={'test':'node tests/browser.mjs','dev':'node tests/browser.mjs prototype serve'};pkg['dependencies'].update({'react':'19.3.1','react-dom':'19.3.1'})
     # Reuse the locked dependency set; npm install updates root metadata for direct React dependencies.
     js('prototype/package.json',pkg);copy(component/'implementations/react/src/package-lock.json','prototype/package-lock.json')

@@ -19,7 +19,7 @@ Use disjoint real code/test roots (include actual build configs, resources and r
 
 ## 1. Actual interface
 
-Use the pinned, verified approved prototype snapshot as visual/behavioral truth. Map each used React component to its target implementation. Rebuild or create through component workflow if plan says rebuild/build. After verified work commit, record:
+Use the pinned, verified approved prototype snapshot as visual/behavioral truth. Map each React component used in the approved component inventory to its verified target implementation. Preserve the original source identity. Confirm actual usage in each target screen through code refs and runtime evidence, including any approved exceptions. Rebuild or create through component workflow if plan says rebuild/build. After verified work commit, record:
 
 ```bash
 python3 <work>/tools/target.py --project <project> --source-checkout <source> map-component <id>
